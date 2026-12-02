@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>안경렌즈 숨김마킹 검색기</title>
+<meta name="description" content="타 매장에서 맞춰 온 안경렌즈를 숨김마킹(레이저 음각)만으로 판별하는 카운터용 검색기. 국내 유통 20개 브랜드·다비치 PB 코드 정리.">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1217" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="렌즈마킹">
+<meta name="application-name" content="렌즈마킹">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta property="og:title" content="안경렌즈 숨김마킹 검색기">
+<meta property="og:description" content="렌즈 숨김마킹만 보고 브랜드·제품·굴절률을 판별하는 카운터용 검색기">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #e2e6ec;
+    --text: #14181f;
+    --text-sub: #5b6472;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --green-bg: #e7f7ee;
+    --green-fg: #137333;
+    --blue-bg: #e8f0fe;
+    --blue-fg: #1967d2;
+    --amber-bg: #fef3e1;
+    --amber-fg: #b06000;
+    --gray-bg: #eef0f3;
+    --gray-fg: #5f6368;
+    --red-bg: #fdecec;
+    --red-fg: #b91c1c;
+    --davich-bg: #f3e8ff;
+    --davich-fg: #6b21a8;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1217;
+      --surface: #181c24;
+      --surface-2: #212733;
+      --border: #2c3342;
+      --text: #eef1f6;
+      --text-sub: #9aa4b4;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --green-bg: #0f2e1d;
+      --green-fg: #6ee7b7;
+      --blue-bg: #172554;
+      --blue-fg: #93c5fd;
+      --amber-bg: #312107;
+      --amber-fg: #fcd34d;
+      --gray-bg: #252b36;
+      --gray-fg: #9aa4b4;
+      --red-bg: #351417;
+      --red-fg: #fca5a5;
+      --davich-bg: #2d1846;
+      --davich-fg: #d8b4fe;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+  .header { margin-bottom: 12px; }
+  .header h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 8px 0 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    width: 100%;
+    height: 46px;
+    padding: 0 40px 0 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    appearance: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-sub);
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .clear-btn.show { display: flex; }
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 8px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', ui-monospace, monospace, sans-serif;
+  }
+  .chip:active { opacity: 0.7; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .filter-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .result-line {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin: 0 0 10px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .badge {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-official { background: var(--green-bg); color: var(--green-fg); }
+  .b-partial { background: var(--blue-bg); color: var(--blue-fg); }
+  .b-community { background: var(--amber-bg); color: var(--amber-fg); }
+  .b-none { background: var(--gray-bg); color: var(--gray-fg); }
+  .b-davich { background: var(--davich-bg); color: var(--davich-fg); }
+
+  .kv {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .kv-row {
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .kv-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 2px;
+  }
+  .caution {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--red-bg);
+    color: var(--red-fg);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .code-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .code-table th, .code-table td {
+    text-align: left;
+    padding: 6px 8px;
+    word-break: keep-all;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .code-table th {
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .code-table tr:last-child td { border-bottom: none; }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .code-table td { overflow-wrap: anywhere; }
+  .toggle-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .quick-hit {
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .quick-hit h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .hit-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .hit-item:last-child { border-bottom: none; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .step-num {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: -4px;
+  }
+  .copy-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .copy-btn.ghost {
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    font-weight: 600;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+    max-width: 88vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  textarea.memo-input {
+    width: 100%;
+    min-height: 130px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-sub);
+    font-size: 14px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+  .steps { margin: 0; padding-left: 18px; font-size: 13px; }
+  .steps li { margin-bottom: 4px; }
+  .footer {
+    max-width: 1120px;
+    margin: 22px auto 0;
+    padding: 0 14px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    line-height: 1.6;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>👓 안경렌즈 숨김마킹 검색기</h1>
+    <p>타 매장 안경 판별용 · 공식 확인 / 커뮤니티 실측 / 미확인 구분 표기 · 2026-12-02 기준</p>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="search-box">
+      <input id="searchInput" type="search" enterkeyhint="search" placeholder="마킹 코드·브랜드·제품명 검색 (예: I274, n3, MSV27, VI11, 다비치)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="마킹 코드 검색">
+      <button id="clearBtn" class="clear-btn" aria-label="지우기">✕</button>
+    </div>
+    <div class="chips" aria-label="자주 찾는 코드">
+      <button class="chip" data-q="I274">I274</button>
+      <button class="chip" data-q="n3">n3</button>
+      <button class="chip" data-q="MSV27">MSV27</button>
+      <button class="chip" data-q="VI11">VI11</button>
+      <button class="chip" data-q="CD9">CD9</button>
+      <button class="chip" data-q="SU25">SU25</button>
+      <button class="chip" data-q="ai13">ai13</button>
+      <button class="chip" data-q="M마크">M마크</button>
+      <button class="chip" data-q="DS1">DS1</button>
+      <button class="chip" data-q="TCN">TCN</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="brands">브랜드·코드</button>
+      <button class="tab-btn" data-tab="davich">Ⓜ️ 다비치 PB</button>
+      <button class="tab-btn" data-tab="guide">📖 판별법·메모</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: BRANDS & CODES -->
+  <div id="tab-brands" class="panel active">
+    <div id="quickHits"></div>
+    <div class="filter-row" id="filterRow">
+      <button class="filter-pill active" data-filter="all">전체 20</button>
+      <button class="filter-pill" data-filter="official">공식 확정 6</button>
+      <button class="filter-pill" data-filter="community">실측·부분 8</button>
+      <button class="filter-pill" data-filter="none">미확인·비공개 6</button>
+    </div>
+    <p class="result-line" id="resultLine"></p>
+    <div class="grid" id="brandGrid"></div>
+  </div>
+
+  <!-- TAB 2: DAVICH -->
+  <div id="tab-davich" class="panel">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">Ⓜ️ 다비치안경 PB · 마이다스M 판별 3단계</h2>
+            <div class="brand-sub">테두리 M마크는 공통이지만, 제조사가 6곳이라 코쪽 코드가 다름</div>
+          </div>
+          <span class="badge b-davich">핵심</span>
+        </div>
+        <div class="kv">
+          <div class="kv-row">
+            <div class="kv-label"><span class="step-num">1</span>테두리 레이저 M마크</div>
+            다비치 PB/전용 렌즈(마이다스M 등)의 공통 정품 인증 마크. <strong>M마크만으로는 등급·제조사를 알 수 없음.</strong>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span class="step-num">2</span>귀쪽(ADD 옆) 제조사 홀마크</div>
+            호야 <span class="mono">(-)</span>, 에실로 로고 등 파트너사 고유 마크가 M마크와 함께 찍혀 있는지 확인.
+          </div>
+          <div class="kv-row">
+            <div class="kv-label"><span class="step-num">3</span>코쪽 제품 코드</div>
+            실제 파트너사의 코딩 규칙(제품약자+누진대+굴절률)을 따름. 아래 브랜드 카드의 규칙을 그대로 적용.
+          </div>
+        </div>
+        <div class="caution">주의: "마이다스M"은 다비치 통합 브랜드명일 뿐 단일 제조사가 아닙니다.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">🏭 마이다스M · 전용 모델 6대 제조사 매핑</h2>
+            <div class="brand-sub">다비치 공식 보도 및 다비치마켓 표기 기준</div>
+          </div>
+          <span class="badge b-official">공식 확인</span>
+        </div>
+        <table class="code-table">
+          <thead><tr><th>제조사</th><th>다비치 모델명</th></tr></thead>
+          <tbody>
+            <tr><td><strong>에실로</strong></td><td>오디세이 핏(ODYSSEY FIT), ZERO FIT(공동 기획)</td></tr>
+            <tr><td><strong>호야</strong></td><td>마이다스3(MIDAS3), PB 내면프리폼, 호야 블루라이트 차단렌즈</td></tr>
+            <tr><td><strong>소모비전</strong></td><td>마이다스 디제이(MIDAS DJ)</td></tr>
+            <tr><td><strong>케미렌즈</strong></td><td>마이다스(MIDAS) 시리즈</td></tr>
+            <tr><td><strong>대명광학</strong></td><td>MIDAS M DM 시리즈 (DM0 등)</td></tr>
+            <tr><td><strong>한미스위스</strong></td><td>MIDAS M 블랙에디션 1·3·5·7·9, CM 제로, 마이핏9</td></tr>
+          </tbody>
+        </table>
+        <div class="kv" style="margin-top:8px">
+          <div class="kv-row">
+            <div class="kv-label">호야 블루라이트 차단렌즈</div>
+            굴절률마다 별도 각인을 넣어 품질을 보증하고, 렌즈 봉투를 봉합해 공급(다비치·호야 협업).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">🔎 다비치 실측 마킹 사례</h2>
+            <div class="brand-sub">안경사 커뮤니티 실측 (참고용 · 공식 아님)</div>
+          </div>
+          <span class="badge b-community">실측</span>
+        </div>
+        <table class="code-table">
+          <thead><tr><th>확인된 마킹</th><th>판별 내용</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">VI11 + 귀쪽 ADD 위 M</td><td>다비치 PB 호야 내면프리폼 · 1.50 · 11mm</td></tr>
+            <tr><td class="mono">H11 + 호야(-)·ADD·M</td><td>다비치 호야 마이다스M · 11mm (H=1.60 계열 추정, 등급은 HD/FD급이라는 답변)</td></tr>
+            <tr><td class="mono">오디세이 2Fit 끝자리 5</td><td>다비치 에실로 PB · 끝자리 5 = 1.50 굴절률</td></tr>
+            <tr><td class="mono">60M50</td><td>미확인 (커뮤니티 질문만 존재)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GUIDE & MEMO -->
+  <div id="tab-guide" class="panel">
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">👀 숨김마킹 찾는 기본 요령</h2>
+            <div class="brand-sub">ABDO · The Vision Council 표준 기준</div>
+          </div>
+        </div>
+        <div class="kv">
+          <div class="kv-row">
+            <div class="kv-label">보는 각도</div>
+            형광등·LED 스탠드 아래에서 렌즈를 <strong>45도 기울여 반사</strong>시키고, 뒤쪽에 <strong>어두운 배경</strong>을 대면 잘 보입니다.
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">위치 규칙 (34mm 간격 한 쌍)</div>
+            <strong>코쪽(Nasal)</strong> = 브랜드·제품 디자인 + 굴절률 코드<br>
+            <strong>귀쪽(Temporal)</strong> = 가입도(ADD) · 일부 브랜드는 코팅/굴절률 문자
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">현장 주의사항 4가지</div>
+            1) 작은 테나 난시축 가공 시 <strong>마킹이 잘려나갈 수 있음</strong>(마킹 없음 ≠ 비정품)<br>
+            2) <strong>대소문자 구분</strong>: 자이스 <span class="mono">p267</span>(Plus 2 Short) ≠ <span class="mono">PS67</span>(Precision Superb)<br>
+            3) <strong>중복 코드 주의</strong>: 니콘 <span class="mono">n3</span>는 Presio Power·Balance·Move 공통<br>
+            4) <strong>BP 주의</strong>: 자이스 BlueProtect 코팅명이면서, 니콘 BLUV PLUS 귀쪽 마킹 사례도 있음
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">📩 미확인 브랜드 마킹표 확보 팁</h2>
+            <div class="brand-sub">공개 웹에 없는 국내 제조사·회원 전용 자료</div>
+          </div>
+        </div>
+        <div class="kv">
+          <div class="kv-row">
+            <div class="kv-label">회원 로그인으로 바로 받는 곳</div>
+            • <strong>슈나이더</strong>: schneideroptical.co.kr 회원 로그인 후 히든마크 PDF 다운로드<br>
+            • <strong>애니아이(ani-i)</strong>: 안경원 계정 로그인 후 렌즈마킹 검색기 이용<br>
+            <span style="color:var(--text-sub)">※ 대한안경사협회 누진마킹 검색기는 현재 접속 불가 상태 확인됨</span>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">영업담당자 요청이 가장 빠른 곳</div>
+            호야 · 에실로(바리락스) · 대명(다가스/펜탁스) · 소모 · 케미(코닥) · 휴렌 · 아사히(알코) · 한미스위스
+          </div>
+        </div>
+        <div class="kv-row" style="margin-top:8px;user-select:text;-webkit-user-select:text">
+          <div class="kv-label">영업담당자 요청 문구</div>
+          <span id="repMsg">안녕하세요 담당자님, 이태리안경/라움안경/아이레시피입니다. 매장 타사 렌즈 판별 참고용으로 최신 누진다초점·기능성 렌즈 음각마크(숨김마크) 일람표 PDF나 이미지 자료 부탁드립니다!</span>
+        </div>
+        <button class="copy-btn" id="copyRep">📋 요청 문구 복사</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">📲 홈 화면에 추가해서 앱처럼 쓰기</h2>
+            <div class="brand-sub">한 번 추가하면 인터넷이 약해도 열립니다</div>
+          </div>
+        </div>
+        <div class="kv">
+          <div class="kv-row">
+            <div class="kv-label">아이폰 (Safari)</div>
+            <ol class="steps">
+              <li>Safari로 이 페이지를 엽니다.</li>
+              <li>하단 <strong>공유</strong> 버튼(□↑)을 누릅니다.</li>
+              <li><strong>홈 화면에 추가</strong> → <strong>추가</strong>.</li>
+            </ol>
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">안드로이드 (Chrome)</div>
+            오른쪽 위 <strong>⋮</strong> → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>. 주소창에 설치 아이콘이 뜨면 그걸 눌러도 됩니다.
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">매장 PC (Chrome·Edge)</div>
+            주소창 오른쪽 <strong>설치</strong> 아이콘을 누르면 창 없는 앱처럼 열립니다. 즐겨찾기에 추가해도 됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">📝 내 매장 현장 메모</h2>
+            <div class="brand-sub">새로 확인한 마킹이나 거래처 코드를 적어두세요 (이 기기에 자동 저장)</div>
+          </div>
+        </div>
+        <textarea id="memoInput" class="memo-input" placeholder="예: 슈나이더 스탠다드 1.60 코쪽 마킹 확인 내용, 거래처 담당자 연락처 등..."></textarea>
+        <button class="copy-btn ghost" id="copyMemo">📋 메모 전체 복사</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="brand-title">📚 참고 자료</h2>
+            <div class="brand-sub">원문 확인용</div>
+          </div>
+        </div>
+        <div class="kv">
+          <div class="kv-row">
+            <div class="kv-label">표준 식별표</div>
+            ABDO <em>Hidden Markings on Progressive Power Lenses</em> (2018), The Vision Council 렌즈 식별 자료 — 영국·미국 모델 기준이라 국내 카탈로그와 다를 수 있습니다.
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">국내 자료</div>
+            한국안경신문 로고 마킹 기사(2019), ZEISS Korea 소비자가격표(2020)의 숨김마크·누진대 표, 제조사 카탈로그·브로셔.
+          </div>
+          <div class="kv-row">
+            <div class="kv-label">실측 사례</div>
+            아이옵트 담벼락·누진마크 게시판의 안경사 실측 글 — 공식 자료가 아니므로 같은 코드의 복수 제품 가능성을 배제하지 마세요.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">복사되었습니다</div>
+
+<div class="footer">
+  최종 업데이트 2026-12-02 · 국내 유통 20개 브랜드 + 다비치 PB<br>
+  마킹은 가공 과정에서 잘려나갈 수 있습니다. 마킹이 없다고 비정품으로 단정하지 마세요. 이 화면은 판별 참고용입니다.
+</div>
+
+<script>
+const QUICK_CODES = [
+  { code: "I274 / I267 / I260 / I250", brand: "자이스 (ZEISS)", product: "Individual 2", index: "1.74 / 1.67 / 1.60 / 1.50", level: "official" },
+  { code: "PS74 / PS67 / PS60", brand: "자이스 (ZEISS)", product: "Precision Superb", index: "1.74 / 1.67 / 1.60", level: "official" },
+  { code: "PL74 / PU74", brand: "자이스 (ZEISS)", product: "Precision Plus / Pure", index: "1.74", level: "official" },
+  { code: "DSI74 / DS74", brand: "자이스 (ZEISS)", product: "DriveSafe Individual / DriveSafe (누진)", index: "1.74", level: "official" },
+  { code: "VDI74 / VD74", brand: "자이스 (ZEISS)", product: "DriveSafe Individual / DriveSafe (단초점)", index: "1.74", level: "official" },
+  { code: "L3v74 / L3D74 / LD67", brand: "자이스 (ZEISS)", product: "Light 3Dv / 3D / D", index: "1.74 / 1.67", level: "official" },
+  { code: "PEM74 / DEM74 / SEM74", brand: "자이스 (ZEISS)", product: "EnergizeMe 누진 / 디지털 / 단초점", index: "1.74", level: "official" },
+  { code: "SL74 / SPL74 / SSB74 / SIN74", brand: "자이스 (ZEISS)", product: "SmartLife SV / Plus / Superb / Individual", index: "1.74", level: "official" },
+  { code: "p267 / p260 / p250", brand: "자이스 (ZEISS)", product: "Plus 2 Short & Sport (소문자 p)", index: "1.67 / 1.60 / 1.50", level: "official" },
+  { code: "VPI74", brand: "자이스 (ZEISS)", product: "SmartLife Pro 단초점 Individual", index: "1.74", level: "official" },
+  { code: "n3 2 / N3 2", brand: "니콘 (Nikon)", product: "Presio 계열 (Power·Balance·Move 공통)", index: "1.60 / 12mm", level: "community" },
+  { code: "n3 4", brand: "니콘 (Nikon)", product: "Presio Balance 또는 Power", index: "1.60 / 14mm", level: "community" },
+  { code: "n5 4", brand: "니콘 (Nikon)", product: "Presio 계열", index: "1.74 / 14mm", level: "community" },
+  { code: "n3 + 귀쪽 BP", brand: "니콘 (Nikon)", product: "BLUV PLUS 기능성 단초점 (자이스 BP 코팅과 혼동 주의)", index: "1.60", level: "community" },
+  { code: "N3 + 귀쪽 SW", brand: "니콘 (Nikon)", product: "Soltes Wide Neo (실내용)", index: "1.60", level: "community" },
+  { code: "N3/N4/N5 + 귀쪽 CP", brand: "니콘 (Nikon)", product: "Seemax Power", index: "12·13·14mm", level: "community" },
+  { code: "MSV27", brand: "호야 (HOYA)", product: "MyStyle V+ (2=12mm, 7=1.74)", index: "1.74 / 12mm", level: "official" },
+  { code: "VI11 + 귀쪽 M", brand: "다비치 PB (호야)", product: "내면프리폼 누진", index: "1.50 / 11mm", level: "community" },
+  { code: "H11 + 호야(-) + M", brand: "다비치 PB (호야)", product: "마이다스 M", index: "1.60 계열 / 11mm", level: "community" },
+  { code: "CD9 / CD1 / CD3", brand: "케미렌즈", product: "MF-CD 매직폼 디지털", index: "누진대 9/11/13mm (굴절률은 귀쪽 C/M/H/S/U)", level: "official" },
+  { code: "SU25 / EM25 / EX25", brand: "세이코 (SEIKO)", product: "Superior / Emblem / Emblem XtraWide", index: "제품+굴절률", level: "official" },
+  { code: "S0 / S2 / S4 / D0 / D2 / D4", brand: "세이코 (SEIKO)", product: "Synergy / Synergy X", index: "누진대 코드", level: "official" },
+  { code: "INA / INB / INC", brand: "세이코 (SEIKO)", product: "INDI-SV", index: "디자인 코드", level: "official" },
+  { code: "ai11 / ai13 / ai15 / ai18", brand: "샤미르 (Shamir)", product: "Autograph Intelligence", index: "누진대 11~18", level: "official" },
+  { code: "11 a3 / 13 a3 / 15 a3 / 18 a3", brand: "샤미르 (Shamir)", product: "Autograph III", index: "누진대", level: "official" },
+  { code: "A2+1 / A2+3 / A2+5 / A2+8", brand: "샤미르 (Shamir)", product: "Autograph II+", index: "누진대", level: "official" },
+  { code: "TCN", brand: "토카이 (TOKAI)", product: "PM", index: "1.50", level: "community" },
+  { code: "DS1", brand: "다가스 / 대명", product: "D-SOFT", index: "11mm", level: "community" },
+  { code: "AA", brand: "휴렌 (Huren)", product: "IF (외면누진)", index: "1.50 / 13mm", level: "community" },
+  { code: "WDF3", brand: "휴렌 (Huren)", product: "WIDE (ADD 옆 H=고굴절, N=1.57)", index: "13mm", level: "community" },
+  { code: "50 odo", brand: "소모 / 닥터소모", product: "모던아이", index: "1.50 / 10mm", level: "community" },
+  { code: "Emr74", brand: "인도 (INDO)", product: "EyeMax_RVD", index: "1.74", level: "official" }
+];
+
+const BRANDS = [
+  {
+    id: "zeiss",
+    name: "자이스 (ZEISS)",
+    sub: "한국자이스 · 공식 가격표(2020) + ABDO 2018",
+    filter: "official",
+    badge: { text: "공식 확정", cls: "b-official" },
+    hallmark: "귀쪽 상단 Z마크(레이저 음각). 단, 스마트라이프 시리즈는 방패(Shield) 모양",
+    rule: "코쪽 = 제품 약자 + 굴절률 2자리 (74=1.74, 67=1.67, 60=1.60, 53=1.53, 50=1.50 / 80·90=광물)",
+    caution: "대소문자 엄격 구분! p267 = Plus 2 Short & Sport 1.67 / PS67 = Precision Superb 1.67. Officelens Plus Short는 소문자 op74.",
+    extras: [
+      ["확인 범위", "국내 가격표에 실린 누진·기능성·단초점 코드 전량 + ABDO 2018 표"]
+    ],
+    codes: [
+      ["I274 / I267 / I260 / I250 / I253", "Progressive Individual 2 (& Sport) · 1.53=I253"],
+      ["PS74 / PS67 / PS60 / PS50 / PS53", "Progressive Precision Superb"],
+      ["PL74 / PL67 / PL60 / PL50", "Progressive Precision Plus"],
+      ["PU74 / PU67 / PU60 / PU50", "Progressive Precision Pure"],
+      ["S67 / S60 / S53 / S50", "Progressive Superb Sport"],
+      ["p267 / p260 / p253 / p250", "Progressive Plus 2 Short & Sport (소문자 p)"],
+      ["DSI74 / DSI67 / DSI60 / DSI50", "DriveSafe Individual (누진)"],
+      ["DS74 / DS67 / DS60 / DS50", "DriveSafe (누진)"],
+      ["VDI74 / VDI67 / VDI60 / VDI50", "DriveSafe Individual (단초점)"],
+      ["VD74 / VD67 / VD60 / VD50", "DriveSafe (단초점)"],
+      ["L3v74 / L3v67 / L3v60 / L3v50", "Light 3Dv"],
+      ["L3D74 / L3D67 / L3D60 / L3D50", "Light 3D"],
+      ["LD67 / LD60 / LD50", "Light D"],
+      ["C67 / c67 · C60 / c60 · C50 / c50", "Classic (누진)"],
+      ["CH67 / CH60 / CH50", "Choice (누진) · 끝의 17·13 뜻은 미확인"],
+      ["PEM74 / PEM67 / PEM60 / PEM50", "EnergizeMe Progressive"],
+      ["DEM74 / DEM67 / DEM60 / DEM50", "EnergizeMe Digital"],
+      ["SEM74 / SEM67 / SEM60 / SEM50", "EnergizeMe SV"],
+      ["DI74 / DI67 / DI60 / DI50", "Digital Individual"],
+      ["D74 / D67 / D60 / D50", "Digital"],
+      ["OI74 / OI67 / OI60 / OI50", "Officelens Individual"],
+      ["OS74 / OS67 / OS60 / OS50", "Officelens Superb"],
+      ["OP74 / OP67 / OP60 / OP50", "Officelens Plus"],
+      ["op74 / op67 / op60 / op50", "Officelens Plus Short (소문자)"],
+      ["SL74 / SL67 / SL60 / SL50", "SmartLife SV"],
+      ["DSL74 / DSL67 / DSL60 / DSL50", "SmartLife Digital"],
+      ["DLI74 / DLI67 / DLI60 / DLI50", "SmartLife Digital Individual"],
+      ["SPL74 / SPL67 / SPL60 / SPL50", "SmartLife Progressive Plus"],
+      ["SSB74 / SSB67 / SSB60 / SSB50", "SmartLife Progressive Superb"],
+      ["SIN74 / SIN67 / SIN60 / SIN50", "SmartLife Progressive Individual"],
+      ["VPI74", "SmartLife Pro 단초점 Individual (가격표 예시)"],
+      ["VI74 / VI67 / VI60 / VI50", "Single Vision Individual"],
+      ["VS74 / VS67 / VS60 / VS50", "Single Vision Superb"],
+      ["AS74 / AS67", "Aspheric (비구면 단초점)"],
+      ["SP67", "Spherical (구면 단초점)"]
+    ]
+  },
+  {
+    id: "hoya",
+    name: "호야 (HOYA)",
+    sub: "한국호야렌즈 · 코딩 규칙 공식 확인",
+    filter: "official",
+    badge: { text: "공식 확정(규칙)", cls: "b-official" },
+    hallmark: "H 마크 '(-)' 형태 각인 (일부 품목 제외, 최근 미각인 제품도 일부 존재)",
+    rule: "코쪽 = 제품 약자 + 누진대 숫자 + 굴절률 숫자(1=1.50, 3=1.60, 5=1.67, 7=1.74) + 타입 문자",
+    caution: "공식 기사로 확인된 예시는 MSV27(MyStyle V+ / 12mm / 1.74) 하나. 1.56·1.53 대응과 전체 제품 약자표는 영업담당자 일람표 필요.",
+    extras: [
+      ["굴절률 숫자", "1=1.50 · 3=1.60 · 5=1.67 · 7=1.74"],
+      ["확인 범위", "규칙과 MSV27 예시만 공식 기사로 확인 (나머지 약자는 미확인)"]
+    ],
+    codes: [
+      ["MSV27", "MyStyle V+ · 12mm · 1.74"],
+      ["VI11 + M (다비치)", "다비치 PB 호야 내면프리폼 · 1.50 · 11mm (실측)"],
+      ["H11 + (-) + M (다비치)", "다비치 호야 마이다스M · 11mm (실측)"]
+    ]
+  },
+  {
+    id: "nikon",
+    name: "니콘 (Nikon)",
+    sub: "에실로코리아 · 표준 DB + 커뮤니티 실측",
+    filter: "community",
+    badge: { text: "규칙+실측", cls: "b-partial" },
+    hallmark: "니콘 고유 로고 + 코쪽 알파뉴메릭 코드 + 귀쪽 ADD",
+    rule: "코쪽 = 'n' + 굴절률(1=1.50, 3=1.60, 4=1.67, 5=1.74) + 누진대(0=10mm, 2=12mm, 3=13mm, 4=14mm)",
+    caution: "n3 계열은 Presio Power·Balance·Move에 모두 쓰이므로 귀쪽 CP(Seemax)·ADD를 꼭 함께 확인! BP는 자이스 코팅명이기도 함.",
+    extras: [
+      ["굴절률 숫자", "1=1.50 · 3=1.60 · 4=1.67 · 5=1.74"],
+      ["누진대 숫자", "0=10mm · 2=12mm · 3=13mm · 4=14mm"]
+    ],
+    codes: [
+      ["n3 2 / N3 2", "Presio 계열 1.60 / 12mm (실측: Presio Move 등)"],
+      ["n3 4", "Presio Balance 또는 Power 1.60 / 14mm (실측)"],
+      ["n5 4", "Presio 계열 1.74 / 14mm"],
+      ["N3 + 귀쪽 SW", "Soltes Wide Neo 실내용 (실측)"],
+      ["n3 + 귀쪽 BP", "BLUV PLUS 기능성 단초점 1.60 (커뮤니티 답변)"],
+      ["N3/N4/N5 + 귀쪽 CP", "Seemax Power (12·13·14mm)"],
+      ["n10 / n12 / n14", "Presio Balance·DigiLife 1.50 (10·12·14mm)"],
+      ["n30 / n32 / n34 · n40 / n42 / n44 · n50 / n52 / n54", "1.60 · 1.67 · 1.74 (누진대별)"]
+    ]
+  },
+  {
+    id: "chemi",
+    name: "케미렌즈 (Chemi)",
+    sub: "케미그라스 · 공식 기사 확인",
+    filter: "official",
+    badge: { text: "공식 확정(주요)", cls: "b-official" },
+    hallmark: "Perfect UV 등: 입김을 불면 'CHEMI' 포그마킹 노출",
+    rule: "귀쪽 물점 = 굴절률(C=1.50, M=1.56, H=1.60, S=1.67, U=1.74) / 코쪽 물점 = 제품명 + 누진대 끝자리(9→9mm, 1→11mm, 3→13mm)",
+    caution: "MF-ST, MF-XT, MF-CP 등 다른 시리즈 약자는 공식 비공개",
+    extras: [
+      ["귀쪽 굴절률 문자", "C=1.50 · M=1.56 · H=1.60 · S=1.67 · U=1.74"]
+    ],
+    codes: [
+      ["CD9 / CD1 / CD3", "MF-CD (매직폼 디지털) · 9mm / 11mm / 13mm"],
+      ["귀쪽 C / M / H / S / U", "1.50 / 1.56 / 1.60 / 1.67 / 1.74"]
+    ]
+  },
+  {
+    id: "seiko",
+    name: "세이코 (SEIKO)",
+    sub: "수입 유통 · 제조사 각인표 확인",
+    filter: "official",
+    badge: { text: "제조사표 확인", cls: "b-official" },
+    hallmark: "별도 보증서 대신 '종류별로 모양이 다른 품질보증 각인' 표시",
+    rule: "코쪽 = 디자인+굴절률(재질) 코드, 귀쪽 = ADD+누진대. 폴리카보네이트(1.59)는 앞에 9, 트라이벡스(1.53)는 3을 붙임",
+    caution: "해외 제조사 PDF 기준이므로 국내 수입 모델과 대조 권장",
+    extras: [
+      ["귀쪽 표기", "Superior·Emblem·Curved X·Indoor: '202/203' (ADD+누진대) / Synergy 계열: '20'=ADD / Computer Xtra: '105'"]
+    ],
+    codes: [
+      ["SU25", "SUPERIOR (1.59=9 SU25, 1.53=3 SU25)"],
+      ["SA25 / SB25 / SC25", "SUPERIOR Xcel (디자인+디센트링)"],
+      ["EM25 / EX25", "EMBLEM / EMBLEM XtraWide"],
+      ["S0 / S2 / S4", "SYNERGY (디자인+누진대)"],
+      ["SX0 / SX2 / SX4", "SYNERGY Xtra"],
+      ["D0 / D2 / D4", "SYNERGY X"],
+      ["VX0 / VX2 / VX4", "VISION X"],
+      ["CX25", "CURVED X (+ BC4/6/8)"],
+      ["CV4 / CV6 / CV8", "CURVED 단초점 (디자인+베이스커브)"],
+      ["RM25 / PC", "Indoor / COMPUTER Xtra"],
+      ["INA / INB / INC", "INDI-SV"],
+      ["EVA / EVB", "EV"]
+    ]
+  },
+  {
+    id: "shamir",
+    name: "샤미르 (Shamir)",
+    sub: "제조사 공식 PDF 확인 (국내 정식 유통 여부는 미확인)",
+    filter: "official",
+    badge: { text: "제조사표 확인", cls: "b-official" },
+    hallmark: "제품별 영문+누진대 조합",
+    rule: "재질 코드: 15(1.50), TX(1.53), 56(1.56), PC(1.59), 16(1.60), 67(1.67), 74(1.74)",
+    caution: "국내 정식 유통 여부가 확인되지 않은 해외 제조사 표입니다.",
+    codes: [
+      ["ai11 / ai13 / ai15 / ai18", "Autograph Intelligence"],
+      ["11 a3 / 13 a3 / 15 a3 / 18 a3", "Autograph III"],
+      ["A2+1 / A2+3 / A2+5 / A2+8", "Autograph II+"],
+      ["e11 / e13 / e15 / e18", "Autograph II"],
+      ["I15 / I18", "InTouch"],
+      ["SP+14 / SP+16 / SP+18", "Spectrum+"],
+      ["ES / E", "Element (16mm / 19mm)"],
+      ["FP", "FirstPAL (15mm)"],
+      ["GHD / FFW / FFO", "Genesis HD / WorkSpace / Autograph II Office"]
+    ]
+  },
+  {
+    id: "varilux",
+    name: "바리락스 / 에실로 (Varilux)",
+    sub: "에실로코리아 · 기호형 각인 + 정품인증서",
+    filter: "none",
+    badge: { text: "기호형(도안 필요)", cls: "b-none" },
+    hallmark: "텍스트 코드가 아닌 '그림/기호형' 각인 + 정품인증서 병행",
+    rule: "컴포트 3.0 등은 상단 R/L 마킹 및 Pure BLUE UV 표기. 제품별 코쪽 기호(피지오·컴포트·XR 등)는 제조사 도안표 필요",
+    caution: "텍스트 입력 검색이 불가하므로 에실로코리아 도안 일람표 필요. 에실로·호야·샤미르·로덴스톡·세이코는 기호형이라 코드 검색이 안 됩니다.",
+    extras: [
+      ["정품 확인 방식", "에실로코리아는 바리락스에 정품인증서를 발급하는 방식(레이저 코드 대신 인증서 병행)"]
+    ]
+  },
+  {
+    id: "pentax",
+    name: "펜탁스 / 대명광학 (PENTAX)",
+    sub: "대명광학 · P 홀마크 공식 + 실측",
+    filter: "community",
+    badge: { text: "홀마크+실측", cls: "b-partial" },
+    hallmark: "펜탁스 이니셜 'P' 엑시머 레이저 각인 (여벌용/RX용 로고 구분)",
+    rule: "코쪽 디자인 약자 + 귀쪽 P/ADD. UK ABDO 표에는 '2 above', '4 above' 등 표기",
+    caution: "국내 모델별 코드표는 미확인. UK 표의 모델(Image, CF 계열, IMPP, Vector, NG/NCF/NPPP, SNRY, GSTD, GS60/70/80 등)은 국내 코드와 일치 여부 미확인.",
+    codes: [
+      ["비스듬히 누운 P", "펜탁스 누진 계열 (실측)"],
+      ["비스듬한 p + 코쪽 MEG", "펜탁스 누진 (실측)"],
+      ["동그라미(채점표시) / 물방울", "펜탁스 단초점 계열 (커뮤니티 답변)"]
+    ]
+  },
+  {
+    id: "dagas",
+    name: "다가스 (DAGAS)",
+    sub: "대명광학 · 커뮤니티 실측",
+    filter: "community",
+    badge: { text: "실측(부분)", cls: "b-community" },
+    hallmark: "공개 공식 표 없음",
+    rule: "HD 10~40, DX 3~10·Essential, STARTER, 디지털 모바일, 컴포트 슈퍼, 스마트 V2, 디지털 키즈, 드라이브, 리얼폼 S.V",
+    caution: "'ADD 옆 H=1.60'은 같은 스레드에서 반박이 있어 확정할 수 없습니다.",
+    codes: [
+      ["DS1", "대명 D-SOFT · 11mm (실측)"],
+      ["DD", "다가스 디지털 모바일 추정 (의견 갈림)"],
+      ["ADD 옆 H", "1.60 표기라는 언급 — 반박 있음, 미확정"]
+    ]
+  },
+  {
+    id: "somo",
+    name: "소모 / 닥터소모 (SOMO)",
+    sub: "소모비전케어 · 커뮤니티 실측",
+    filter: "community",
+    badge: { text: "실측(부분)", cls: "b-community" },
+    hallmark: "공개 자료에서 확인된 공식 마크 도안 없음",
+    rule: "다비치 마이다스 DJ 파트너사이기도 함. 로덴스톡·슈나이더도 유통(각자 고유 마크)",
+    caution: "정품 누진 코드표는 공식 비공개. 실측만으로는 같은 코드의 복수 제품을 배제할 수 없습니다.",
+    codes: [
+      ["50 odo", "닥터소모 1.50 모던아이 · 10mm (실측)"],
+      ["CCS", "닥터소모 Dream iv 근용위주 추정 (Dream iw는 원용위주)"],
+      ["60M50", "미확인 (커뮤니티 질문만 존재)"]
+    ]
+  },
+  {
+    id: "huren",
+    name: "휴렌 (Huren)",
+    sub: "구 휴렌 / 현 '더 뉴 휴렌' · 커뮤니티 실측",
+    filter: "community",
+    badge: { text: "실측(부분)", cls: "b-community" },
+    hallmark: "ADD 옆 영문 H=고굴절, N=1.57 (구형 WIDE 기준)",
+    rule: "WIDE 설계 옵션: F(원거리중심) / M(중간거리중심) / N(근거리중심). 2026 신형 NV·슈퍼노바 코드는 미확인",
+    caution: "더 뉴 휴렌 NV-3/5/7/9, 슈퍼노바1·2, 피로감소, 오피스프로 8종은 론칭만 확인되고 마킹은 미확인입니다.",
+    codes: [
+      ["AA (코쪽)", "휴렌 IF (외면누진) · 1.50 · 13mm (실측)"],
+      ["WDF3", "휴렌 WIDE 계열 · 13mm (실측)"],
+      ["F / M / N", "WIDE 설계 옵션 (원거리 / 중간거리 / 근거리 중심)"]
+    ]
+  },
+  {
+    id: "tokai",
+    name: "토카이 (TOKAI)",
+    sub: "동해렌즈 · 커뮤니티 실측 1건",
+    filter: "community",
+    badge: { text: "실측(1건)", cls: "b-community" },
+    hallmark: "공식 마킹 일람표 미공개",
+    rule: "뉴로셀렉트 3/5/5X/7X/9X, 클레어 아르테, 이지원, 세레노 IS, HR/HR-W, PM, REST, 루티나 유통",
+    codes: [
+      ["TCN", "토카이 PM 1.50 (안경원 실측)"]
+    ]
+  },
+  {
+    id: "rodenstock",
+    name: "로덴스톡 (Rodenstock)",
+    sub: "소모비전케어 · R 홀마크 공식",
+    filter: "community",
+    badge: { text: "홀마크+구형", cls: "b-partial" },
+    hallmark: "오른쪽 렌즈 상단(귀쪽) 'R' 각인 (전 제품 공통)",
+    rule: "현행 국내 라인(프리사인3, 임프레션2, 마이라이프2·마이뷰2, 퓨어라이프 프리2, 에스아이2, 에르고2) 세부 코드는 미공개",
+    caution: "구형 ABDO 표의 사각(□) 기호는 국내 현행 모델에 그대로 적용되지 않을 수 있습니다.",
+    codes: [
+      ["오른쪽 상단 R", "로덴스톡 정품 홀마크"],
+      ["□ + ADD", "Selectal / Sentoris (구형)"],
+      ["□ + 5/6/74", "Ysis 구형 참고"]
+    ]
+  },
+  {
+    id: "kodak",
+    name: "코닥 (Kodak)",
+    sub: "케미렌즈 독점 유통 (2026~)",
+    filter: "community",
+    badge: { text: "구형 US코드만", cls: "b-partial" },
+    hallmark: "2026 국내 신제품(IntroPlus, IntroMax, Easy, City 4종, PowerUp, SoftWear, TotalCleAR) 마킹 미공개",
+    rule: "구형 미국 Signet Armorlite 코드는 ABDO 2018 확인 (국내 신형 적용 여부는 미확인)",
+    caution: "아래 코드는 미국 시절 제품 기준입니다. 2026년 국내 론칭 제품에 그대로 적용되는지 확인되지 않았습니다.",
+    codes: [
+      ["KZ / KZ1 / KZ6 / KZ7 / KZ4", "Kodak Easy (1.50 / 1.56 / 1.60 / 1.67 / 1.74)"],
+      ["K+ / K+1 / K+6 / K+7 / K+4", "Kodak Precise Digital"],
+      ["KCD / KCD1 / KCD6 / KCD7 / KCD4 (1.53=KN)", "Kodak Concise Digital"],
+      ["s / s6 / s7", "Kodak Software"],
+      ["SA / SA+ / SAP", "Signet Armorlite Signia (+굴절률 숫자)"],
+      ["K+ / K+I / K+p / K+◇ / K+T", "Kodak Precise 구형 (1.50/1.56/1.59/1.60/1.67)"],
+      ["Kc / Kcl / Kcp / Kc◇ / C7", "Kodak Concise 구형"]
+    ]
+  },
+  {
+    id: "indo",
+    name: "인도 (INDO)",
+    sub: "해외 DB 확인 (국내 유통 미확인)",
+    filter: "official",
+    badge: { text: "표준 DB 확인", cls: "b-official" },
+    hallmark: "제품 약자 + 16(1.60) / 167(1.67) 등",
+    rule: "해외 Clic-Optic / Vision Council 기준. 국내 유통사·정식 수입 여부는 미확인",
+    codes: [
+      ["Eye / Eye 16 / Eye 167", "EyeMADE"],
+      ["li / li 16 / li 167", "LifeMADE Inicia"],
+      ["liXS / liXS 16 / liXS 167", "LifeMADE Inicia XS"],
+      ["lw / lw 16", "LifeMADE Work"],
+      ["a / a 16", "Admira"],
+      ["A / P", "AMPLY / Proximity"],
+      ["L", "Lecta Superfin"],
+      ["Emr74 (귀쪽 250)", "EyeMax_RVD 1.74"],
+      ["(각인 없음)", "MICRA"]
+    ]
+  },
+  {
+    id: "schneider",
+    name: "슈나이더 (Schneider)",
+    sub: "소모비전케어 · 회원 전용 PDF",
+    filter: "none",
+    badge: { text: "회원 전용 비공개", cls: "b-none" },
+    hallmark: "렌즈 종류마다 다른 고유 음각 마크. 형광등에 기울여 반사로 확인 (작은 프레임은 가공 중 잘릴 수 있음)",
+    rule: "렌즈별 굴절률·히든마크·누진대·가입도·인셋 표가 홈페이지에 있으나 PDF 다운로드는 회원 로그인 필요",
+    caution: "보증카드를 함께 발급하므로 정품 확인은 카드 병행이 확실합니다.",
+    extras: [
+      ["국내 라인업", "S-90 라인스 / 라인스+ / 스타라이트+ / 스타라이트 라이프스타일+ / 플래티넘+ / 골드+ / 프로+ / 휴+ / 오피스 80+·150+·350+ / 드라이브 / POV / 슈프림·인피닛·럭셔리·룩프리"]
+    ]
+  },
+  {
+    id: "asahi",
+    name: "아사히라이트 (Asahi-Lite)",
+    sub: "주식회사 알코(ALKO)",
+    filter: "none",
+    badge: { text: "미확인", cls: "b-none" },
+    hallmark: "공개 숨김마크 자료 없음",
+    rule: "UV3G(1.56/1.60/1.67/1.74), UV5G+, 방탄(BANGTAN) UV3G, 포토지션스 TT7·RS9, SMART all M.P.D, 알파 누진, DAS 1.74 유통",
+    extras: [
+      ["다비치 채널", "다비치마켓에서 '수퍼라이트 양면비구면' 등으로 유통"]
+    ]
+  },
+  {
+    id: "tonyform",
+    name: "토니폼 (Tonyform)",
+    sub: "안경매니져 B2B몰 등록 확인",
+    filter: "none",
+    badge: { text: "미확인", cls: "b-none" },
+    hallmark: "공개 마킹 자료 없음",
+    rule: "안경매니져 B2B몰(부산지오 > RX 주문누진)에 '토니폼 누진' 24개 품목 등록 확인"
+  },
+  {
+    id: "hanmi",
+    name: "한미스위스광학",
+    sub: "hslens.co.kr",
+    filter: "none",
+    badge: { text: "미확인", cls: "b-none" },
+    hallmark: "자체 브랜드 공개 마킹 자료 없음",
+    rule: "다비치 MIDAS M 블랙에디션 1·3·5·7·9, CM 제로, 마이핏9, 마이컴포트, C3 프리폼의 실제 제조사"
+  },
+  {
+    id: "visiontech",
+    name: "비젼테크 / 씨월드광학",
+    sub: "국내 중소 제조·공급사",
+    filter: "none",
+    badge: { text: "미확인", cls: "b-none" },
+    hallmark: "공개 마킹 자료 없음",
+    rule: "비젼테크: 경기 안양, 안경·렌즈 제조(2006년 개업). 씨월드광학: 충북 옥천, 2000년 설립, 으뜸50안경 공급, 1.74 AS KYEG 품목허가 기록"
+  }
+];
+
+const searchInput = document.getElementById("searchInput");
+const clearBtn = document.getElementById("clearBtn");
+const quickHits = document.getElementById("quickHits");
+const brandGrid = document.getElementById("brandGrid");
+const filterRow = document.getElementById("filterRow");
+const resultLine = document.getElementById("resultLine");
+const toast = document.getElementById("toast");
+let currentFilter = "all";
+const expanded = new Set();
+let toastTimer = null;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function showToast(msg) {
+  toast.textContent = msg || "복사되었습니다";
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function render() {
+  const q = searchInput.value.trim().toLowerCase();
+  clearBtn.classList.toggle("show", q.length > 0);
+
+  // Quick code hits when searching
+  if (q.length > 0) {
+    const hits = QUICK_CODES.filter(item =>
+      item.code.toLowerCase().includes(q) ||
+      item.brand.toLowerCase().includes(q) ||
+      item.product.toLowerCase().includes(q) ||
+      item.index.toLowerCase().includes(q)
+    );
+    if (hits.length > 0) {
+      quickHits.innerHTML = `<div class="quick-hit">
+        <h3>⚡ 마킹 코드 빠른 매칭 (${hits.length}건)</h3>
+        ${hits.slice(0, 12).map(h => `
+          <div class="hit-item">
+            <div><span class="mono">${esc(h.code)}</span> · <strong>${esc(h.brand)}</strong><br><span style="color:var(--text-sub);font-size:12px">${esc(h.product)} (${esc(h.index)})</span></div>
+            <span class="badge ${h.level === 'official' ? 'b-official' : 'b-community'}">${h.level === 'official' ? '공식' : '실측'}</span>
+          </div>
+        `).join("")}
+        ${hits.length > 12 ? `<div class="hit-item" style="justify-content:center;color:var(--text-sub);font-size:12px">외 ${hits.length - 12}건 더 — 아래 브랜드 카드에서 확인</div>` : ""}
+      </div>`;
+    } else {
+      quickHits.innerHTML = "";
+    }
+  } else {
+    quickHits.innerHTML = "";
+  }
+
+  // Filter brands
+  const filtered = BRANDS.filter(b => {
+    if (currentFilter !== "all" && b.filter !== currentFilter) return false;
+    if (!q) return true;
+    const hay = [
+      b.name, b.sub, b.hallmark, b.rule, b.caution || "",
+      ...(b.extras ? b.extras.flat() : []),
+      ...(b.codes ? b.codes.flat() : [])
+    ].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  const codeCount = filtered.reduce((n, b) => n + (b.codes ? b.codes.length : 0), 0);
+  resultLine.textContent = q
+    ? `"${searchInput.value.trim()}" 결과 ${filtered.length}개 브랜드 · ${codeCount}개 코드 행`
+    : `브랜드 ${filtered.length}개 · ${codeCount}개 코드 행`;
+
+  if (filtered.length === 0) {
+    brandGrid.innerHTML = `<div class="empty-state">검색 결과가 없어요.<br>다비치 PB는 상단 <strong>Ⓜ️ 다비치 PB</strong> 탭도 확인해 보세요!</div>`;
+    return;
+  }
+
+  brandGrid.innerHTML = filtered.map(b => {
+    const all = b.codes || [];
+    const open = expanded.has(b.id);
+    const shown = open ? all : all.slice(0, 6);
+    const rows = shown.map(([c, p]) => `<tr><td class="mono">${esc(c)}</td><td>${esc(p)}</td></tr>`).join("");
+    const moreBtn = all.length > 6
+      ? `<button class="toggle-btn" data-toggle="${esc(b.id)}">${open ? "코드 접기" : `전체 코드 ${all.length}개 보기`}</button>`
+      : "";
+    const extras = (b.extras || []).map(([l, t]) => `<div class="kv-row"><div class="kv-label">${esc(l)}</div>${esc(t)}</div>`).join("");
+    return `<div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="brand-title">${esc(b.name)}</h2>
+          <div class="brand-sub">${esc(b.sub)}</div>
+        </div>
+        <span class="badge ${b.badge.cls}">${esc(b.badge.text)}</span>
+      </div>
+      <div class="kv">
+        <div class="kv-row"><div class="kv-label">식별 마크</div>${esc(b.hallmark)}</div>
+        <div class="kv-row"><div class="kv-label">표기 규칙 / 정보</div>${esc(b.rule)}</div>
+        ${extras}
+      </div>
+      ${b.caution ? `<div class="caution">⚠️ ${esc(b.caution)}</div>` : ""}
+      ${all.length ? `<table class="code-table"><thead><tr><th>마킹</th><th>제품·스펙</th></tr></thead><tbody>${rows}</tbody></table>${moreBtn}` : ""}
+    </div>`;
+  }).join("");
+}
+
+searchInput.addEventListener("input", render);
+clearBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  render();
+  searchInput.focus();
+});
+
+document.querySelectorAll(".chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    searchInput.value = btn.dataset.q;
+    document.querySelector('.tab-btn[data-tab="brands"]').click();
+    render();
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+filterRow.addEventListener("click", e => {
+  const pill = e.target.closest(".filter-pill");
+  if (!pill) return;
+  document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+  pill.classList.add("active");
+  currentFilter = pill.dataset.filter;
+  render();
+});
+
+brandGrid.addEventListener("click", e => {
+  const btn = e.target.closest("[data-toggle]");
+  if (!btn) return;
+  const id = btn.dataset.toggle;
+  if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  render();
+});
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+document.getElementById("copyRep").addEventListener("click", async () => {
+  const text = document.getElementById("repMsg").textContent.trim();
+  const ok = await copyText(text);
+  showToast(ok ? "요청 문구를 복사했습니다" : "복사가 안 되면 문구를 길게 눌러 선택하세요");
+});
+
+const memoInput = document.getElementById("memoInput");
+const MEMO_KEY = "lens_markings_memo";
+try {
+  const savedMemo = localStorage.getItem(MEMO_KEY);
+  if (savedMemo !== null) memoInput.value = savedMemo;
+} catch (err) {}
+memoInput.addEventListener("input", () => {
+  try {
+    localStorage.setItem(MEMO_KEY, memoInput.value);
+  } catch (err) {}
+});
+
+document.getElementById("copyMemo").addEventListener("click", async () => {
+  if (!memoInput.value.trim()) { showToast("메모가 비어 있습니다"); return; }
+  const ok = await copyText(memoInput.value);
+  showToast(ok ? "메모를 복사했습니다" : "복사에 실패했습니다");
+});
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
